@@ -46,7 +46,7 @@ export default function StorefrontPreview({
               <div className="pt-2">
                 <a
                   href={hero.buttonUrl || "#"}
-                  className="inline-block rounded-md px-6 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+                  className="inline-block cursor-pointer rounded-lg px-7 py-3 text-sm font-semibold text-white shadow-md transition-all hover:opacity-90 hover:shadow-lg active:scale-[0.98]"
                   style={{ backgroundColor: "var(--theme-primary)" }}
                 >
                   {hero.buttonText}
@@ -80,16 +80,18 @@ export default function StorefrontPreview({
               {selectedProducts.map((product) => (
                 <div
                   key={product.id}
-                  className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md"
+                  className="group overflow-hidden rounded-xl border border-gray-200/80 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <img
-                    src={product.imageUrl}
-                    alt={product.name}
-                    className="h-44 w-full object-cover"
-                  />
-                  <div className="p-3.5">
+                  <div className="overflow-hidden bg-gray-100">
+                    <img
+                      src={product.imageUrl}
+                      alt={product.name}
+                      className="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="p-4">
                     <span
-                      className="text-[11px] font-medium uppercase tracking-wider"
+                      className="text-[11px] font-semibold uppercase tracking-wider"
                       style={{ color: "var(--theme-secondary)" }}
                     >
                       {product.category}
@@ -97,16 +99,16 @@ export default function StorefrontPreview({
                     <h3 className="mt-1 truncate text-sm font-semibold text-gray-900">
                       {product.name}
                     </h3>
-                    <div className="mt-2 flex items-center justify-between">
-                      <span className="text-sm font-bold text-gray-900">
+                    <div className="mt-3 flex items-center justify-between">
+                      <span className="text-base font-bold text-gray-900">
                         ${product.price.toFixed(2)}
                       </span>
                       <button
                         type="button"
-                        className="rounded px-2.5 py-1 text-xs font-medium text-white"
+                        className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:opacity-90 active:scale-[0.98]"
                         style={{ backgroundColor: "var(--theme-primary)" }}
                       >
-                        Add
+                        Add to Cart
                       </button>
                     </div>
                   </div>

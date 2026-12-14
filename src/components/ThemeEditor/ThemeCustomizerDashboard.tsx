@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import {
   GripVertical,
   Monitor,
+  PanelLeftClose,
+  PanelLeftOpen,
   Redo2,
   RotateCcw,
   Smartphone,
@@ -46,6 +48,7 @@ export default function ThemeCustomizerDashboard() {
 
   const [activeTab, setActiveTab] = useState<EditorTab>("general");
   const [previewMode, setPreviewMode] = useState<PreviewMode>("desktop");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [draggedKey, setDraggedKey] = useState<SectionKey | null>(null);
 
@@ -63,12 +66,24 @@ export default function ThemeCustomizerDashboard() {
   return (
     <div className="flex h-screen flex-col bg-gray-100 text-gray-900">
       {/* Top Toolbar */}
-      <header className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-5 py-3">
-        <div className="flex items-center gap-3">
-          <span className="text-base font-bold text-[#EA7300]">
+      <header className="flex shrink-0 items-center justify-between border-b border-gray-200 bg-white px-4 py-2.5 shadow-2xs">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            title={sidebarOpen ? "Close sidebar" : "Open sidebar"}
+            className="cursor-pointer rounded-md border border-gray-200 p-1.5 text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+          >
+            {sidebarOpen ? (
+              <PanelLeftClose className="h-4 w-4" />
+            ) : (
+              <PanelLeftOpen className="h-4 w-4" />
+            )}
+          </button>
+          <span className="text-base font-bold tracking-tight text-[#EA7300]">
             QubeGrid Studio
           </span>
-          <span className="hidden rounded bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600 sm:inline-block">
+          <span className="hidden rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-600 sm:inline-block">
             Theme Customizer
           </span>
         </div>
@@ -80,7 +95,7 @@ export default function ThemeCustomizerDashboard() {
             onClick={undo}
             disabled={!canUndo}
             title="Undo"
-            className="rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+            className="cursor-pointer rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Undo2 className="h-4 w-4" />
           </button>
@@ -89,7 +104,7 @@ export default function ThemeCustomizerDashboard() {
             onClick={redo}
             disabled={!canRedo}
             title="Redo"
-            className="rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-50 disabled:opacity-40"
+            className="cursor-pointer rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Redo2 className="h-4 w-4" />
           </button>
@@ -99,7 +114,7 @@ export default function ThemeCustomizerDashboard() {
             <button
               type="button"
               onClick={() => setPreviewMode("desktop")}
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                 previewMode === "desktop"
                   ? "bg-white text-gray-900 shadow-sm"
                   : "text-gray-500 hover:text-gray-900"
@@ -111,7 +126,7 @@ export default function ThemeCustomizerDashboard() {
             <button
               type="button"
               onClick={() => setPreviewMode("mobile")}
-              className={`inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors ${
                 previewMode === "mobile"
                   ? "bg-white text-gray-900 shadow-sm"
                   : "text-gray-500 hover:text-gray-900"
@@ -126,7 +141,7 @@ export default function ThemeCustomizerDashboard() {
           <button
             type="button"
             onClick={() => setShowResetConfirm(true)}
-            className="ml-2 inline-flex items-center gap-1.5 rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+            className="ml-2 inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -136,8 +151,12 @@ export default function ThemeCustomizerDashboard() {
 
       {/* Main Split Area */}
       <div className="flex flex-1 overflow-hidden">
-        {/* Left Customization Panel */}
-        <aside className="flex w-full max-w-sm shrink-0 flex-col border-r border-gray-200 bg-white">
+        {/* Left Customization Panel (Collapsible) */}
+        <aside
+          className={`flex shrink-0 flex-col border-r border-gray-200 bg-white transition-all duration-300 overflow-hidden ${
+            sidebarOpen ? "w-full max-w-sm opacity-100" : "w-0 border-r-0 opacity-0"
+          }`}
+        >
           {/* Tabs */}
           <div className="flex flex-wrap gap-1 border-b border-gray-200 p-2">
             {TABS.map((tab) => (
@@ -145,7 +164,7 @@ export default function ThemeCustomizerDashboard() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   activeTab === tab.id
                     ? "bg-[#1677FF] text-white"
                     : "text-gray-600 hover:bg-gray-100"
@@ -234,7 +253,7 @@ export default function ThemeCustomizerDashboard() {
               <button
                 type="button"
                 onClick={() => setShowResetConfirm(false)}
-                className="rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                className="cursor-pointer rounded-md border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
               >
                 Cancel
               </button>
@@ -244,7 +263,7 @@ export default function ThemeCustomizerDashboard() {
                   resetTheme();
                   setShowResetConfirm(false);
                 }}
-                className="rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
+                className="cursor-pointer rounded-md bg-red-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-700"
               >
                 Reset Theme
               </button>
