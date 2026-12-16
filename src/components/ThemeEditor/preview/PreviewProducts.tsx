@@ -17,9 +17,10 @@ export default function PreviewProducts({
 }: PreviewProductsProps) {
   if (!settings.enabled) return null;
 
-  const products = MOCK_PRODUCTS.filter((p) =>
-    settings.selectedProductIds.includes(p.id)
-  ).slice(0, settings.productCount);
+  const allProducts = [...MOCK_PRODUCTS, ...(settings.customProducts ?? [])];
+  const products = allProducts
+    .filter((p) => settings.selectedProductIds.includes(p.id))
+    .slice(0, settings.productCount);
 
   return (
     <section id="products" className="px-6 py-12">

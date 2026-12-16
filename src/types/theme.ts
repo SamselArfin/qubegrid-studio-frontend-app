@@ -56,6 +56,7 @@ export interface FeaturedProductsSettings {
   heading: string;
   productCount: number;
   selectedProductIds: string[];
+  customProducts?: Product[];
 }
 
 export interface FooterSettings {

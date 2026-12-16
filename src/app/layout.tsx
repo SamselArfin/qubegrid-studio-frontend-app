@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import CursorMotion from "@/components/ThemeEditor/CursorMotion";
 
 export const metadata: Metadata = {
   title: "QubeGrid Studio",
@@ -13,7 +14,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <CursorMotion />
+        {children}
+      </body>
     </html>
   );
 }
