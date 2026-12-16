@@ -74,18 +74,14 @@ export default function StorefrontPreview({
         } as React.CSSProperties
       }
     >
-      <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2">
-        <div className="flex items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
-          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+      <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50/80 px-4 py-2 text-[11px] font-medium text-gray-500">
+        <div className="flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
+          <span>Live Preview</span>
         </div>
-        <div className="rounded-md border border-gray-200/80 bg-white px-3 py-0.5 text-[11px] font-medium text-gray-500">
-          {general.storeName
-            ? `${general.storeName.toLowerCase().replace(/\s+/g, "-")}.qubegrid.app`
-            : "store.qubegrid.app"}
-        </div>
-        <div className="w-10" />
+        <span className="rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-gray-600 border border-gray-200/80">
+          {previewMode === "mobile" ? "Mobile • 375px" : "Desktop • 100%"}
+        </span>
       </div>
 
       <PreviewHeader
