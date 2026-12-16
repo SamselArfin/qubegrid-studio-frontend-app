@@ -1,8 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { ShoppingCart, X } from "lucide-react";
 import { MOCK_PRODUCTS } from "@/data/mockTheme";
-import { PreviewMode, SectionKey, ThemeConfig } from "@/types/theme";
+import { PreviewMode, Product, SectionKey, ThemeConfig } from "@/types/theme";
+
+interface CartItem {
+  product: Product;
+  quantity: number;
+}
 
 interface StorefrontPreviewProps {
   theme: ThemeConfig;
@@ -15,6 +21,33 @@ export default function StorefrontPreview({
 }: StorefrontPreviewProps) {
   const { general, header, hero, featuredProducts, footer, sectionOrder } =
     theme;
+
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+
+  const addToCart = (product: Product) => {
+    setCart((prev) => {
+      const existing = prev.find((item) => item.product.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [...prev, { product, quantity: 1 }];
+    });
+  };
+
+  const removeFromCart = (productId: string) => {
+    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+  };
+
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalPrice = cart.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
 
   const selectedProducts = MOCK_PRODUCTS.filter((p) =>
     featuredProducts.selectedProductIds.includes(p.id)
@@ -105,6 +138,7 @@ export default function StorefrontPreview({
                       </span>
                       <button
                         type="button"
+                        onClick={() => addToCart(product)}
                         className="cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-all hover:opacity-90 active:scale-[0.98]"
                         style={{ backgroundColor: "var(--theme-primary)" }}
                       >
@@ -163,7 +197,7 @@ export default function StorefrontPreview({
 
   return (
     <div
-      className="mx-auto overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-all duration-300"
+      className="mx-auto max-w-full overflow-hidden rounded-xl border border-gray-200/90 bg-white shadow-lg transition-all duration-300"
       style={
         {
           width: previewMode === "mobile" ? "375px" : "100%",
@@ -173,6 +207,20 @@ export default function StorefrontPreview({
         } as React.CSSProperties
       }
     >
+      {/* Browser Frame Bar */}
+      <div className="flex items-center justify-between border-b border-gray-200 bg-gray-50 px-4 py-2">
+        <div className="flex items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-400" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+        </div>
+        <div className="rounded-md bg-white px-3 py-0.5 text-[11px] font-medium text-gray-500 border border-gray-200/80">
+          {general.storeName
+            ? `${general.storeName.toLowerCase().replace(/\s+/g, "-")}.qubegrid.app`
+            : "store.qubegrid.app"}
+        </div>
+        <div className="w-10" />
+      </div>
       {/* Announcement Bar */}
       {header.showAnnouncementBar && (
         <div
@@ -184,7 +232,7 @@ export default function StorefrontPreview({
       )}
 
       {/* Storefront Header */}
-      <header className="flex items-center justify-between border-b border-gray-200 bg-white px-5 py-3.5">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3.5 sm:px-5">
         <div className="flex items-center gap-2.5">
           {header.logoUrl ? (
             <img
@@ -202,17 +250,92 @@ export default function StorefrontPreview({
           )}
         </div>
 
-        <nav className="flex flex-wrap items-center gap-4">
-          {header.navItems.map((item) => (
-            <a
-              key={item.id}
-              href={item.url || "#"}
-              className="text-xs font-medium text-gray-600 hover:text-gray-900 transition-colors"
+        <div className="flex items-center gap-4">
+          <nav className="flex flex-wrap items-center gap-4">
+            {header.navItems.map((item) => (
+              <a
+                key={item.id}
+                href={item.url || "#"}
+                className="text-xs font-medium text-gray-600 hover:text-gray-900 transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setCartOpen((prev) => !prev)}
+              className="relative inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-100 transition-colors"
+              aria-label="Open cart"
             >
-              {item.label}
-            </a>
-          ))}
-        </nav>
+              <ShoppingCart className="h-3.5 w-3.5" />
+              <span>Cart</span>
+              {totalItems > 0 && (
+                <span
+                  className="flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold text-white"
+                  style={{ backgroundColor: "var(--theme-primary)" }}
+                >
+                  {totalItems}
+                </span>
+              )}
+            </button>
+
+            {cartOpen && (
+              <div className="absolute right-0 top-9 z-30 w-64 rounded-lg border border-gray-200 bg-white p-3 shadow-lg">
+                <div className="mb-2 flex items-center justify-between border-b border-gray-100 pb-2">
+                  <span className="text-xs font-semibold text-gray-900">
+                    Cart ({totalItems})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCartOpen(false)}
+                    className="cursor-pointer text-gray-400 hover:text-gray-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                {cart.length === 0 ? (
+                  <p className="py-4 text-center text-xs text-gray-500">
+                    Your cart is empty.
+                  </p>
+                ) : (
+                  <>
+                    <div className="max-h-44 space-y-2 overflow-y-auto">
+                      {cart.map((item) => (
+                        <div
+                          key={item.product.id}
+                          className="flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium text-gray-800">
+                              {item.product.name}
+                            </p>
+                            <p className="text-[11px] text-gray-500">
+                              {item.quantity} × ${item.product.price.toFixed(2)}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeFromCart(item.product.id)}
+                            className="cursor-pointer text-gray-400 hover:text-red-500"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between border-t border-gray-100 pt-2 text-xs font-bold text-gray-900">
+                      <span>Total</span>
+                      <span>${totalPrice.toFixed(2)}</span>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
       {/* Dynamic Ordered Sections */}
